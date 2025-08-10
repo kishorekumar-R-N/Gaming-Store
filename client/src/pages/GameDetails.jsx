@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { gamesAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { Star, Calendar, Globe, Plus, ArrowLeft } from 'lucide-react';
+import { Star, Calendar, Globe, Plus, ArrowLeft, Monitor, Cpu, HardDrive, Zap } from 'lucide-react';
 
 const GameDetails = () => {
   const { id } = useParams();
@@ -23,6 +23,12 @@ const GameDetails = () => {
     enabled: !!id
   });
 
+  const { data: requirements } = useQuery({
+    queryKey: ['game-requirements', id],
+    queryFn: () => gamesAPI.getGameRequirements(id).then(res => res.data),
+    enabled: !!id
+  });
+
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       alert('Please login to add items to cart');
@@ -35,6 +41,52 @@ const GameDetails = () => {
     } else {
       alert(result.error || 'Failed to add to cart');
     }
+  };
+
+  const formatRequirementsText = (text) => {
+    if (!text) return null;
+    
+    // Split by common patterns and format
+    return text.split(/(?:\n|<br\s*\/?>)/).map((line, index) => (
+      <div key={index} className="mb-1">
+        {line.trim()}
+      </div>
+    ));
+  };
+
+  const RequirementsCard = ({ title, requirements, icon: Icon }) => {
+    if (!requirements || Object.keys(requirements).length === 0) {
+      return null;
+    }
+
+    return (
+      <div className="bg-gray-50 rounded-lg p-6">
+        <div className="flex items-center space-x-2 mb-4">
+          <Icon className="h-6 w-6 text-blue-600" />
+          <h4 className="text-lg font-semibold text-gray-800">{title}</h4>
+        </div>
+        
+        <div className="space-y-4">
+          {requirements.minimum && (
+            <div>
+              <h5 className="font-medium text-gray-700 mb-2">Minimum Requirements</h5>
+              <div className="text-sm text-gray-600 bg-white p-3 rounded border">
+                {formatRequirementsText(requirements.minimum)}
+              </div>
+            </div>
+          )}
+          
+          {requirements.recommended && (
+            <div>
+              <h5 className="font-medium text-gray-700 mb-2">Recommended Requirements</h5>
+              <div className="text-sm text-gray-600 bg-white p-3 rounded border">
+                {formatRequirementsText(requirements.recommended)}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   if (isLoading) {
@@ -59,6 +111,15 @@ const GameDetails = () => {
   const formatDate = (dateString) => {
     if (!dateString) return 'TBA';
     return new Date(dateString).toLocaleDateString();
+  };
+
+  const getIconForPlatform = (platformName) => {
+    const name = platformName.toLowerCase();
+    if (name.includes('pc') || name.includes('windows')) return Monitor;
+    if (name.includes('playstation')) return Monitor;
+    if (name.includes('xbox')) return Monitor;
+    if (name.includes('nintendo')) return Monitor;
+    return Cpu;
   };
 
   return (
@@ -169,6 +230,46 @@ const GameDetails = () => {
           <p className="text-gray-700 leading-relaxed whitespace-pre-line">
             {game.description_raw}
           </p>
+        </div>
+      )}
+
+      {/* System Requirements */}
+      {requirements && requirements.requirements && Object.keys(requirements.requirements).length > 0 && (
+        <div className="bg-white p-6 rounded-lg shadow-md mb-8">
+          <h2 className="text-2xl font-bold mb-6 flex items-center space-x-2">
+            <Zap className="h-6 w-6 text-blue-600" />
+            <span>System Requirements</span>
+          </h2>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {Object.entries(requirements.requirements).map(([platformName, platformReqs]) => {
+              const IconComponent = getIconForPlatform(platformName);
+              return (
+                <RequirementsCard
+                  key={platformName}
+                  title={platformName}
+                  requirements={platformReqs}
+                  icon={IconComponent}
+                />
+              );
+            })}
+          </div>
+          
+          {requirements.platforms && requirements.platforms.length > 0 && (
+            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+              <h3 className="font-semibold text-blue-800 mb-2">Supported Platforms:</h3>
+              <div className="flex flex-wrap gap-2">
+                {requirements.platforms.map((platform) => (
+                  <span
+                    key={platform.id}
+                    className="bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm"
+                  >
+                    {platform.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

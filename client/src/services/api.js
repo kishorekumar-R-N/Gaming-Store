@@ -38,6 +38,7 @@ export const gamesAPI = {
   getGames: (params) => api.get('/games', { params }),
   getGame: (id) => api.get(`/games/${id}`),
   getGameScreenshots: (id) => api.get(`/games/${id}/screenshots`),
+  getGameRequirements: (id) => api.get(`/games/${id}/requirements`), // NEW
 };
 
 export const cartAPI = {
