@@ -10,6 +10,7 @@ import Register from './pages/Register';
 import GameDetails from './pages/GameDetails';
 import Cart from './pages/Cart';
 import Orders from './pages/Orders';
+import Contact from './pages/Contact';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
 const queryClient = new QueryClient();
@@ -20,7 +21,7 @@ function App() {
       <AuthProvider>
         <CartProvider>
           <Router>
-            <div className="min-h-screen bg-gray-100">
+            <div className="min-h-screen bg-[#0f0f0f] text-white">
               <Header />
               <main className="container mx-auto px-4 py-8">
                 <Routes>
@@ -28,6 +29,7 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/game/:id" element={<GameDetails />} />
+                  <Route path="/contact" element={<Contact />} />
                   <Route path="/cart" element={
                     <ProtectedRoute>
                       <Cart />

@@ -12,7 +12,7 @@ const Orders = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0074e4]"></div>
       </div>
     );
   }
@@ -20,7 +20,7 @@ const Orders = () => {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600">Error loading orders</p>
+        <p className="text-[#ff6b35]">Error loading orders</p>
       </div>
     );
   }
@@ -28,9 +28,9 @@ const Orders = () => {
   if (!orders || orders.length === 0) {
     return (
       <div className="text-center py-16">
-        <Package className="h-24 w-24 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-2xl font-semibold text-gray-600 mb-4">No orders yet</h2>
-        <p className="text-gray-500">Your order history will appear here</p>
+        <Package className="h-24 w-24 text-[#666666] mx-auto mb-4" />
+        <h2 className="text-2xl font-semibold text-[#cccccc] mb-4">No orders yet</h2>
+        <p className="text-[#666666]">Your order history will appear here</p>
       </div>
     );
   }
@@ -38,44 +38,44 @@ const Orders = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 text-green-800';
+        return 'bg-[#00d4aa] text-white';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-[#ff6b35] text-white';
       case 'cancelled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-[#ff6b35] text-white';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-[#666666] text-white';
     }
   };
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">Order History</h1>
+      <h1 className="text-3xl font-bold mb-8 text-white">Order History</h1>
 
       <div className="space-y-6">
         {orders.map((order) => (
-          <div key={order._id} className="bg-white p-6 rounded-lg shadow-md">
+          <div key={order._id} className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h3 className="text-lg font-semibold">Order #{order._id.slice(-8)}</h3>
-                <div className="flex items-center space-x-4 text-gray-600 mt-2">
+                <h3 className="text-lg font-semibold text-white">Order #{order._id.slice(-8)}</h3>
+                <div className="flex items-center space-x-4 text-[#cccccc] mt-2">
                   <div className="flex items-center space-x-1">
                     <Calendar className="h-4 w-4" />
                     <span>{new Date(order.createdAt).toLocaleDateString()}</span>
                   </div>
                   <div className="flex items-center space-x-1">
                     <DollarSign className="h-4 w-4" />
-                    <span>${order.totalAmount.toFixed(2)}</span>
+                    <span className="text-[#0074e4] font-semibold">${order.totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
+              <span className={`px-3 py-1 rounded text-sm font-medium ${getStatusColor(order.status)}`}>
                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
               </span>
             </div>
 
-            <div className="border-t pt-4">
-              <h4 className="font-medium mb-3">Items:</h4>
+            <div className="border-t border-[#333333] pt-4">
+              <h4 className="font-medium mb-3 text-white">Items:</h4>
               <div className="space-y-2">
                 {order.items.map((item) => (
                   <div key={item.gameId} className="flex justify-between items-center">
@@ -88,11 +88,11 @@ const Orders = () => {
                           e.target.src = '/api/placeholder/60/60';
                         }}
                       />
-                      <span>{item.gameName}</span>
+                      <span className="text-[#cccccc]">{item.gameName}</span>
                     </div>
                     <div className="text-right">
-                      <p>Qty: {item.quantity}</p>
-                      <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                      <p className="text-[#cccccc]">Qty: {item.quantity}</p>
+                      <p className="font-medium text-[#0074e4]">${(item.price * item.quantity).toFixed(2)}</p>
                     </div>
                   </div>
                 ))}

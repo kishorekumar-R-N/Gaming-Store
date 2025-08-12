@@ -60,17 +60,17 @@ const GameDetails = () => {
     }
 
     return (
-      <div className="bg-gray-50 rounded-lg p-6">
+      <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#333333]">
         <div className="flex items-center space-x-2 mb-4">
-          <Icon className="h-6 w-6 text-blue-600" />
-          <h4 className="text-lg font-semibold text-gray-800">{title}</h4>
+          <Icon className="h-6 w-6 text-[#0074e4]" />
+          <h4 className="text-lg font-semibold text-white">{title}</h4>
         </div>
         
         <div className="space-y-4">
           {requirements.minimum && (
             <div>
-              <h5 className="font-medium text-gray-700 mb-2">Minimum Requirements</h5>
-              <div className="text-sm text-gray-600 bg-white p-3 rounded border">
+              <h5 className="font-medium text-[#cccccc] mb-2">Minimum Requirements</h5>
+              <div className="text-sm text-[#cccccc] bg-[#0f0f0f] p-3 rounded border border-[#333333]">
                 {formatRequirementsText(requirements.minimum)}
               </div>
             </div>
@@ -78,8 +78,8 @@ const GameDetails = () => {
           
           {requirements.recommended && (
             <div>
-              <h5 className="font-medium text-gray-700 mb-2">Recommended Requirements</h5>
-              <div className="text-sm text-gray-600 bg-white p-3 rounded border">
+              <h5 className="font-medium text-[#cccccc] mb-2">Recommended Requirements</h5>
+              <div className="text-sm text-[#cccccc] bg-[#0f0f0f] p-3 rounded border border-[#333333]">
                 {formatRequirementsText(requirements.recommended)}
               </div>
             </div>
@@ -92,7 +92,7 @@ const GameDetails = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0074e4]"></div>
       </div>
     );
   }
@@ -100,8 +100,8 @@ const GameDetails = () => {
   if (error || !game) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600">Error loading game details</p>
-        <button onClick={() => navigate('/')} className="btn-primary mt-4">
+        <p className="text-[#ff6b35]">Error loading game details</p>
+        <button onClick={() => navigate('/')} className="epic-button mt-4">
           Go Back Home
         </button>
       </div>
@@ -126,7 +126,7 @@ const GameDetails = () => {
     <div className="max-w-6xl mx-auto">
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center space-x-2 text-blue-600 hover:text-blue-800 mb-6"
+        className="flex items-center space-x-2 text-[#0074e4] hover:text-[#005bb8] mb-6 transition-colors"
       >
         <ArrowLeft className="h-5 w-5" />
         <span>Back</span>
@@ -147,28 +147,28 @@ const GameDetails = () => {
 
         {/* Game Info */}
         <div>
-          <h1 className="text-4xl font-bold mb-4">{game.name}</h1>
+          <h1 className="text-4xl font-bold mb-4 text-white">{game.name}</h1>
           
           <div className="flex items-center space-x-4 mb-4">
             {game.rating && (
               <div className="flex items-center space-x-1">
-                <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                <span className="font-semibold">{game.rating.toFixed(1)}</span>
-                <span className="text-gray-600">({game.ratings_count} reviews)</span>
+                <Star className="h-5 w-5 fill-[#ffd700] text-[#ffd700]" />
+                <span className="font-semibold text-white">{game.rating.toFixed(1)}</span>
+                <span className="text-[#cccccc]">({game.ratings_count} reviews)</span>
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div>
-              <div className="flex items-center space-x-2 text-gray-600 mb-2">
+              <div className="flex items-center space-x-2 text-[#cccccc] mb-2">
                 <Calendar className="h-4 w-4" />
                 <span>Released: {formatDate(game.released)}</span>
               </div>
               {game.website && (
-                <div className="flex items-center space-x-2 text-gray-600 mb-2">
+                <div className="flex items-center space-x-2 text-[#cccccc] mb-2">
                   <Globe className="h-4 w-4" />
-                  <a href={game.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                  <a href={game.website} target="_blank" rel="noopener noreferrer" className="text-[#0074e4] hover:text-[#005bb8] hover:underline">
                     Official Website
                   </a>
                 </div>
@@ -178,12 +178,12 @@ const GameDetails = () => {
 
           {game.genres && game.genres.length > 0 && (
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Genres</h3>
+              <h3 className="font-semibold mb-2 text-white">Genres</h3>
               <div className="flex flex-wrap gap-2">
                 {game.genres.map((genre) => (
                   <span
                     key={genre.id}
-                    className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                    className="bg-[#0074e4] text-white px-3 py-1 rounded text-sm hover:bg-[#005bb8] transition-colors"
                   >
                     {genre.name}
                   </span>
@@ -194,12 +194,12 @@ const GameDetails = () => {
 
           {game.platforms && game.platforms.length > 0 && (
             <div className="mb-6">
-              <h3 className="font-semibold mb-2">Platforms</h3>
+              <h3 className="font-semibold mb-2 text-white">Platforms</h3>
               <div className="flex flex-wrap gap-2">
                 {game.platforms.map((platform) => (
                   <span
                     key={platform.platform.id}
-                    className="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm"
+                    className="bg-[#333333] text-[#cccccc] px-3 py-1 rounded text-sm hover:bg-[#0074e4] hover:text-white transition-colors"
                   >
                     {platform.platform.name}
                   </span>
@@ -209,12 +209,12 @@ const GameDetails = () => {
           )}
 
           <div className="mb-6">
-            <div className="text-3xl font-bold text-green-600 mb-4">
+            <div className="text-3xl font-bold text-[#0074e4] mb-4">
               ${game.price || '59.99'}
             </div>
             <button
               onClick={handleAddToCart}
-              className="btn-primary flex items-center space-x-2 text-lg px-6 py-3"
+              className="epic-button flex items-center space-x-2 text-lg px-6 py-3"
             >
               <Plus className="h-5 w-5" />
               <span>Add to Cart</span>
@@ -225,9 +225,9 @@ const GameDetails = () => {
 
       {/* Description */}
       {game.description_raw && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-bold mb-4">About This Game</h2>
-          <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+        <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg mb-8">
+          <h2 className="text-2xl font-bold mb-4 text-white">About This Game</h2>
+          <p className="text-[#cccccc] leading-relaxed whitespace-pre-line">
             {game.description_raw}
           </p>
         </div>
@@ -235,9 +235,9 @@ const GameDetails = () => {
 
       {/* System Requirements */}
       {requirements && requirements.requirements && Object.keys(requirements.requirements).length > 0 && (
-        <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-bold mb-6 flex items-center space-x-2">
-            <Zap className="h-6 w-6 text-blue-600" />
+        <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg mb-8">
+          <h2 className="text-2xl font-bold mb-6 flex items-center space-x-2 text-white">
+            <Zap className="h-6 w-6 text-[#0074e4]" />
             <span>System Requirements</span>
           </h2>
           
@@ -256,13 +256,13 @@ const GameDetails = () => {
           </div>
           
           {requirements.platforms && requirements.platforms.length > 0 && (
-            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-              <h3 className="font-semibold text-blue-800 mb-2">Supported Platforms:</h3>
+            <div className="mt-6 p-4 bg-[#0074e4]/10 rounded-lg border border-[#0074e4]/20">
+              <h3 className="font-semibold text-[#0074e4] mb-2">Supported Platforms:</h3>
               <div className="flex flex-wrap gap-2">
                 {requirements.platforms.map((platform) => (
                   <span
                     key={platform.id}
-                    className="bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm"
+                    className="bg-[#0074e4] text-white px-3 py-1 rounded text-sm"
                   >
                     {platform.name}
                   </span>
@@ -275,8 +275,8 @@ const GameDetails = () => {
 
       {/* Screenshots */}
       {screenshots && screenshots.results && screenshots.results.length > 0 && (
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-2xl font-bold mb-4">Screenshots</h2>
+        <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg">
+          <h2 className="text-2xl font-bold mb-4 text-white">Screenshots</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {screenshots.results.map((screenshot, index) => (
               <img

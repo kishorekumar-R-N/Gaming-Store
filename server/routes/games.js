@@ -2,7 +2,7 @@ const express = require('express');
 const axios = require('axios');
 
 const router = express.Router();
-const RAWG_API_KEY = process.env.RAWG_API_KEY || 'bfe1782c41554382a362fba1fdd5a0e9'; // Default key for development
+const RAWG_API_KEY = process.env.RAWG_API_KEY || '26e283e9a862472c888e15c3d95bf9b4'; // Default key for development
 const RAWG_BASE_URL = 'https://api.rawg.io/api';
 
 // Existing routes...

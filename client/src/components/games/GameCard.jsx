@@ -35,39 +35,39 @@ const GameCard = ({ game }) => {
   };
 
   return (
-    <div className="card hover:shadow-lg transition-shadow duration-300">
+    <div className="epic-game-card">
       <Link to={`/game/${game.id}`}>
-        <div className="relative">
+        <div className="relative overflow-hidden">
           <img
             src={game.background_image || '/api/placeholder/400/200'}
             alt={game.name}
-            className="w-full h-48 object-cover"
+            className="epic-game-card-image"
             onError={(e) => {
               e.target.src = '/api/placeholder/400/200';
             }}
           />
           {game.rating && (
-            <div className="absolute top-2 right-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded flex items-center space-x-1">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span className="text-sm">{formatRating(game.rating)}</span>
+            <div className="absolute top-2 right-2 bg-black bg-opacity-80 text-white px-2 py-1 rounded flex items-center space-x-1">
+              <Star className="h-4 w-4 fill-[#ffd700] text-[#ffd700]" />
+              <span className="text-sm font-semibold">{formatRating(game.rating)}</span>
             </div>
           )}
         </div>
       </Link>
 
-      <div className="p-4">
+      <div className="epic-game-card-content">
         <Link to={`/game/${game.id}`}>
-          <h3 className="font-semibold text-lg mb-2 hover:text-blue-600 transition-colors line-clamp-1">
+          <h3 className="epic-game-title hover:text-[#0074e4] transition-colors">
             {game.name}
           </h3>
         </Link>
 
-        <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
+        <div className="flex items-center justify-between text-sm text-[#cccccc] mb-3">
           <div className="flex items-center space-x-1">
             <Calendar className="h-4 w-4" />
             <span>{formatDate(game.released)}</span>
           </div>
-          <div className="font-bold text-green-600">
+          <div className="epic-game-price">
             ${game.price || '59.99'}
           </div>
         </div>
@@ -77,7 +77,7 @@ const GameCard = ({ game }) => {
             {game.genres.slice(0, 3).map((genre) => (
               <span
                 key={genre.id}
-                className="bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs"
+                className="bg-[#333333] text-[#cccccc] px-2 py-1 rounded text-xs hover:bg-[#0074e4] hover:text-white transition-colors"
               >
                 {genre.name}
               </span>
@@ -87,7 +87,7 @@ const GameCard = ({ game }) => {
 
         <button
           onClick={handleAddToCart}
-          className="w-full btn-primary flex items-center justify-center space-x-2"
+          className="w-full epic-button flex items-center justify-center space-x-2"
         >
           <Plus className="h-4 w-4" />
           <span>Add to Cart</span>

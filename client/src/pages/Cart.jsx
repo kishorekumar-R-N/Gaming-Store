@@ -35,7 +35,7 @@ const Cart = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0074e4]"></div>
       </div>
     );
   }
@@ -43,12 +43,12 @@ const Cart = () => {
   if (cartItems.length === 0) {
     return (
       <div className="text-center py-16">
-        <ShoppingBag className="h-24 w-24 text-gray-300 mx-auto mb-4" />
-        <h2 className="text-2xl font-semibold text-gray-600 mb-4">Your cart is empty</h2>
-        <p className="text-gray-500 mb-6">Start shopping to add items to your cart</p>
+        <ShoppingBag className="h-24 w-24 text-[#666666] mx-auto mb-4" />
+        <h2 className="text-2xl font-semibold text-[#cccccc] mb-4">Your cart is empty</h2>
+        <p className="text-[#666666] mb-6">Start shopping to add items to your cart</p>
         <button
           onClick={() => navigate('/')}
-          className="btn-primary"
+          className="epic-button"
         >
           Start Shopping
         </button>
@@ -59,10 +59,10 @@ const Cart = () => {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Shopping Cart</h1>
+        <h1 className="text-3xl font-bold text-white">Shopping Cart</h1>
         <button
           onClick={clearCart}
-          className="text-red-600 hover:text-red-800 font-medium"
+          className="text-[#ff6b35] hover:text-[#ff8c5a] font-medium transition-colors"
         >
           Clear Cart
         </button>
@@ -72,7 +72,7 @@ const Cart = () => {
         {/* Cart Items */}
         <div className="lg:col-span-2 space-y-4">
           {cartItems.map((item) => (
-            <div key={item.gameId} className="bg-white p-6 rounded-lg shadow-md">
+            <div key={item.gameId} className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg">
               <div className="flex items-center space-x-4">
                 <img
                   src={item.image || '/api/placeholder/120/120'}
@@ -84,35 +84,35 @@ const Cart = () => {
                 />
                 
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lg mb-2">{item.gameName}</h3>
-                  <p className="text-gray-600">${item.price.toFixed(2)}</p>
+                  <h3 className="font-semibold text-lg mb-2 text-white">{item.gameName}</h3>
+                  <p className="text-[#0074e4] font-semibold">${item.price.toFixed(2)}</p>
                 </div>
 
                 <div className="flex items-center space-x-3">
                   <button
                     onClick={() => handleQuantityChange(item.gameId, item.quantity - 1)}
-                    className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+                    className="w-8 h-8 flex items-center justify-center bg-[#333333] hover:bg-[#0074e4] text-white rounded transition-colors"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
                   
-                  <span className="font-semibold w-8 text-center">{item.quantity}</span>
+                  <span className="font-semibold w-8 text-center text-white">{item.quantity}</span>
                   
                   <button
                     onClick={() => handleQuantityChange(item.gameId, item.quantity + 1)}
-                    className="w-8 h-8 flex items-center justify-center bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+                    className="w-8 h-8 flex items-center justify-center bg-[#333333] hover:bg-[#0074e4] text-white rounded transition-colors"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
 
                 <div className="text-right">
-                  <p className="font-semibold text-lg">
+                  <p className="font-semibold text-lg text-white">
                     ${(item.price * item.quantity).toFixed(2)}
                   </p>
                   <button
                     onClick={() => removeFromCart(item.gameId)}
-                    className="text-red-600 hover:text-red-800 mt-2"
+                    className="text-[#ff6b35] hover:text-[#ff8c5a] mt-2 transition-colors"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -123,29 +123,29 @@ const Cart = () => {
         </div>
 
         {/* Order Summary */}
-        <div className="bg-white p-6 rounded-lg shadow-md h-fit">
-          <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
+        <div className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333] shadow-lg h-fit">
+          <h2 className="text-xl font-semibold mb-4 text-white">Order Summary</h2>
           
           <div className="space-y-2 mb-4">
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[#cccccc]">
               <span>Subtotal:</span>
               <span>${getCartTotal().toFixed(2)}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[#cccccc]">
               <span>Tax:</span>
               <span>${(getCartTotal() * 0.1).toFixed(2)}</span>
             </div>
-            <hr className="my-2" />
-            <div className="flex justify-between font-semibold text-lg">
+            <hr className="my-2 border-[#333333]" />
+            <div className="flex justify-between font-semibold text-lg text-white">
               <span>Total:</span>
-              <span>${(getCartTotal() * 1.1).toFixed(2)}</span>
+              <span className="text-[#0074e4]">${(getCartTotal() * 1.1).toFixed(2)}</span>
             </div>
           </div>
 
           <button
             onClick={handleCheckout}
             disabled={checkoutLoading}
-            className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full epic-button disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {checkoutLoading ? 'Processing...' : 'Proceed to Checkout'}
           </button>
