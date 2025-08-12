@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Header from './components/common/Header';
+import { SearchProvider } from './context/SearchContext';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -20,6 +21,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <CartProvider>
+          <SearchProvider>
           <Router>
             <div className="min-h-screen bg-[#0f0f0f] text-white">
               <Header />
@@ -44,6 +46,7 @@ function App() {
               </main>
             </div>
           </Router>
+          </SearchProvider>
         </CartProvider>
       </AuthProvider>
     </QueryClientProvider>

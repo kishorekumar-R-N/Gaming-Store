@@ -1,25 +1,70 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, User, LogOut, Gamepad2, Menu, X, Home, Package, Search, Bell } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { useSearch } from '../../context/SearchContext';
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout, isAuthenticated } = useAuth();
   const { cartItems, getCartItemsCount } = useCart();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [navigating, setNavigating] = useState(false);
+  const [activeRoute, setActiveRoute] = useState(location.pathname);
+  const { searchTerm, updateSearch } = useSearch();
+  const [localSearch, setLocalSearch] = useState(searchTerm);
+
+  // Debounce & sync search term to context
+  useEffect(() => {
+    const h = setTimeout(() => {
+      updateSearch(localSearch.trim());
+    }, 400);
+    return () => clearTimeout(h);
+  }, [localSearch, updateSearch]);
   
   const cartItemsCount = getCartItemsCount();
 
+  // Helper function to check if a path is active
+  const isActivePath = (path) => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  // Enhanced navigation with animation
+  const handleNavigation = (path) => {
+    if (location.pathname === path) return; // Don't navigate if already on the page
+    
+    setNavigating(true);
+    setActiveRoute(path);
+    
+    // Add a small delay for visual feedback
+    setTimeout(() => {
+      navigate(path);
+      setTimeout(() => {
+        setNavigating(false);
+      }, 300);
+    }, 150);
+  };
+
   const handleLogout = async () => {
     try {
+      setNavigating(true);
       await logout();
       setSidebarOpen(false);
-      navigate('/');
+      setTimeout(() => {
+        navigate('/');
+        setTimeout(() => {
+          setNavigating(false);
+        }, 300);
+      }, 150);
     } catch (error) {
       console.error('Logout failed:', error);
+      setNavigating(false);
     }
   };
 
@@ -40,19 +85,31 @@ const Header = () => {
             
             {/* Desktop Navigation */}
             <nav className="desktop-nav">
-              <Link to="/" className="nav-link active">
+              <button 
+                onClick={() => handleNavigation('/')} 
+                className={`nav-link ${isActivePath('/') ? 'active' : ''} ${navigating && activeRoute === '/' ? 'navigating' : ''}`}
+              >
                 <Home size={16} />
                 <span>Store</span>
-              </Link>
+                {navigating && activeRoute === '/' && <div className="nav-loader"></div>}
+              </button>
               {isAuthenticated && (
-                <Link to="/orders" className="nav-link">
+                <button 
+                  onClick={() => handleNavigation('/orders')} 
+                  className={`nav-link ${isActivePath('/orders') ? 'active' : ''} ${navigating && activeRoute === '/orders' ? 'navigating' : ''}`}
+                >
                   <Package size={16} />
                   <span>Orders</span>
-                </Link>
+                  {navigating && activeRoute === '/orders' && <div className="nav-loader"></div>}
+                </button>
               )}
-              <Link to="/contact" className="nav-link">
+              <button 
+                onClick={() => handleNavigation('/contact')} 
+                className={`nav-link ${isActivePath('/contact') ? 'active' : ''} ${navigating && activeRoute === '/contact' ? 'navigating' : ''}`}
+              >
                 <span>Contact Us</span>
-              </Link>
+                {navigating && activeRoute === '/contact' && <div className="nav-loader"></div>}
+              </button>
             </nav>
           </div>
 
@@ -62,6 +119,8 @@ const Header = () => {
             <input
               type="text"
               placeholder="Search games..."
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
               className="search-input"
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
@@ -74,40 +133,47 @@ const Header = () => {
               <>
                 {/* Cart */}
                 <button 
-                  className="icon-button cart-button"
-                  onClick={() => navigate('/cart')}
+                  className={`icon-button cart-button ${navigating && activeRoute === '/cart' ? 'navigating' : ''}`}
+                  onClick={() => handleNavigation('/cart')}
                 >
                   <ShoppingCart size={18} />
                   {cartItemsCount > 0 && (
                     <span className="cart-badge">{cartItemsCount}</span>
                   )}
+                  {navigating && activeRoute === '/cart' && <div className="button-loader"></div>}
                 </button>
 
-                {/* User Menu with Logout */}
+                {/* Username */}
                 <div className="user-menu">
                   <span className="user-name">{user?.username || user?.email || 'User'}</span>
-                  <button 
-                    className="btn-secondary ml-2"
-                    onClick={handleLogout}
-                  >
-                    <LogOut size={16} />
-                    Logout
-                  </button>
                 </div>
+
+                {/* Logout */}
+                <button 
+                  className="btn-secondary logout-button"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={16} />
+                  <span className="logout-text">Logout</span>
+                </button>
               </>
             ) : (
               <div className="auth-buttons">
                 <button 
-                  className="btn-secondary"
-                  onClick={() => navigate('/login')}
+                  className={`btn-secondary ${navigating ? 'navigating' : ''}`}
+                  onClick={() => handleNavigation('/login')}
+                  disabled={navigating}
                 >
                   Login
+                  {navigating && activeRoute === '/login' && <div className="button-loader"></div>}
                 </button>
                 <button 
-                  className="btn-primary"
-                  onClick={() => navigate('/register')}
+                  className={`btn-primary ${navigating ? 'navigating' : ''}`}
+                  onClick={() => handleNavigation('/register')}
+                  disabled={navigating}
                 >
                   Register
+                  {navigating && activeRoute === '/register' && <div className="button-loader"></div>}
                 </button>
               </div>
             )}
@@ -150,6 +216,8 @@ const Header = () => {
             <input
               type="text"
               placeholder="Search games..."
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
               className="w-full bg-transparent outline-none text-white placeholder-gray-400"
             />
           </div>
@@ -157,19 +225,31 @@ const Header = () => {
           {/* Navigation Links */}
           <div className="sidebar-section">
             <div className="sidebar-label">Navigation</div>
-            <Link to="/" className="sidebar-link active" onClick={closeSidebar}>
+            <button 
+              onClick={() => { handleNavigation('/'); closeSidebar(); }} 
+              className={`sidebar-link ${isActivePath('/') ? 'active' : ''} ${navigating && activeRoute === '/' ? 'navigating' : ''}`}
+            >
               <Home size={18} />
               <span>Store</span>
-            </Link>
+              {navigating && activeRoute === '/' && <div className="nav-loader"></div>}
+            </button>
             {isAuthenticated && (
-              <Link to="/orders" className="sidebar-link" onClick={closeSidebar}>
+              <button 
+                onClick={() => { handleNavigation('/orders'); closeSidebar(); }} 
+                className={`sidebar-link ${isActivePath('/orders') ? 'active' : ''} ${navigating && activeRoute === '/orders' ? 'navigating' : ''}`}
+              >
                 <Package size={18} />
                 <span>Orders</span>
-              </Link>
+                {navigating && activeRoute === '/orders' && <div className="nav-loader"></div>}
+              </button>
             )}
-            <Link to="/contact" className="sidebar-link" onClick={closeSidebar}>
-              <span>Contact Us</span>
-            </Link>
+            <button 
+              onClick={() => { handleNavigation('/contact'); closeSidebar(); }} 
+              className={`sidebar-link ${isActivePath('/contact') ? 'active' : ''} ${navigating && activeRoute === '/contact' ? 'navigating' : ''}`}
+            >
+              <span>Contact us</span>
+              {navigating && activeRoute === '/contact' && <div className="nav-loader"></div>}
+            </button>
           </div>
 
           {/* User Section */}
@@ -186,7 +266,10 @@ const Header = () => {
                 </div>
               </div>
 
-              <Link to="/cart" className="sidebar-link" onClick={closeSidebar}>
+              <button 
+                onClick={() => { handleNavigation('/cart'); closeSidebar(); }} 
+                className={`sidebar-link ${navigating && activeRoute === '/cart' ? 'navigating' : ''}`}
+              >
                 <div className="relative">
                   <ShoppingCart size={18} />
                   {cartItemsCount > 0 && (
@@ -196,7 +279,8 @@ const Header = () => {
                   )}
                 </div>
                 <span>Cart</span>
-              </Link>
+                {navigating && activeRoute === '/cart' && <div className="nav-loader"></div>}
+              </button>
 
               <button onClick={handleLogout} className="sidebar-link text-red-400 hover:text-red-300">
                 <LogOut size={18} />
@@ -206,14 +290,22 @@ const Header = () => {
           ) : (
             <div className="sidebar-section">
               <div className="sidebar-label">Authentication</div>
-              <Link to="/login" className="sidebar-link" onClick={closeSidebar}>
+              <button 
+                onClick={() => { handleNavigation('/login'); closeSidebar(); }} 
+                className={`sidebar-link ${navigating && activeRoute === '/login' ? 'navigating' : ''}`}
+              >
                 <User size={18} />
                 <span>Login</span>
-              </Link>
-              <Link to="/register" className="sidebar-link" onClick={closeSidebar}>
+                {navigating && activeRoute === '/login' && <div className="nav-loader"></div>}
+              </button>
+              <button 
+                onClick={() => { handleNavigation('/register'); closeSidebar(); }} 
+                className={`sidebar-link ${navigating && activeRoute === '/register' ? 'navigating' : ''}`}
+              >
                 <User size={18} />
                 <span>Register</span>
-              </Link>
+                {navigating && activeRoute === '/register' && <div className="nav-loader"></div>}
+              </button>
             </div>
           )}
         </div>
@@ -235,16 +327,19 @@ const Header = () => {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          max-width: 1200px;
+          max-width: 1320px;
           margin: 0 auto;
           padding: 0 1.5rem;
           height: 70px;
+          gap: 1rem;
         }
 
         .navbar-left {
           display: flex;
           align-items: center;
           gap: 2rem;
+          flex: 0 0 auto;
+          min-width: 0;
         }
 
         .navbar-logo {
@@ -253,6 +348,7 @@ const Header = () => {
           gap: 0.5rem;
           text-decoration: none;
           color: white;
+          flex-shrink: 0;
         }
 
         .logo-icon {
@@ -285,6 +381,7 @@ const Header = () => {
           display: none;
           align-items: center;
           gap: 0.5rem;
+          flex-wrap: nowrap;
         }
 
         .nav-link {
@@ -296,13 +393,27 @@ const Header = () => {
           font-weight: 500;
           padding: 0.75rem 1rem;
           border-radius: 8px;
-          transition: all 0.2s ease;
+          transition: all 0.3s ease;
           position: relative;
+          height: 46px;
+          white-space: nowrap;
+          border: none;
+          background: none;
+          cursor: pointer;
+          font-family: inherit;
+          font-size: inherit;
         }
 
         .nav-link:hover, .nav-link.active {
           color: white;
           background: rgba(255, 255, 255, 0.05);
+          transform: translateY(-1px);
+        }
+
+        .nav-link.navigating {
+          color: #0074e4;
+          background: rgba(0, 116, 228, 0.1);
+          transform: scale(0.98);
         }
 
         .nav-link.active::after {
@@ -315,16 +426,49 @@ const Header = () => {
           height: 2px;
           background: #0074e4;
           border-radius: 1px;
+          animation: slideIn 0.3s ease;
         }
 
-        .nav-badge {
-          background: #ff6b35;
-          color: white;
-          font-size: 0.6rem;
-          font-weight: 700;
-          padding: 0.125rem 0.375rem;
-          border-radius: 10px;
-          text-transform: uppercase;
+        @keyframes slideIn {
+          from {
+            width: 0;
+            opacity: 0;
+          }
+          to {
+            width: 20px;
+            opacity: 1;
+          }
+        }
+
+        .nav-loader {
+          position: absolute;
+          top: 50%;
+          right: 8px;
+          transform: translateY(-50%);
+          width: 12px;
+          height: 12px;
+          border: 2px solid transparent;
+          border-top: 2px solid #0074e4;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        .button-loader {
+          position: absolute;
+          top: 50%;
+          right: 8px;
+          transform: translateY(-50%);
+          width: 12px;
+          height: 12px;
+          border: 2px solid transparent;
+          border-top: 2px solid #ffffff;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: translateY(-50%) rotate(0deg); }
+          100% { transform: translateY(-50%) rotate(360deg); }
         }
 
         .navbar-search {
@@ -333,11 +477,13 @@ const Header = () => {
           background: rgba(26, 26, 26, 0.8);
           border: 1px solid rgba(51, 51, 51, 0.8);
           border-radius: 12px;
-          padding: 0.75rem 1rem;
-          gap: 0.75rem;
+          padding: 0.65rem 0.9rem;
+          gap: 0.65rem;
           width: 100%;
           max-width: 400px;
           transition: all 0.3s ease;
+          flex: 0 1 400px;
+          min-width: 200px;
         }
 
         .navbar-search.focused {
@@ -364,20 +510,13 @@ const Header = () => {
           color: #666666;
         }
 
-        .search-shortcut {
-          background: rgba(255, 255, 255, 0.1);
-          color: #999999;
-          font-size: 0.7rem;
-          padding: 0.25rem 0.5rem;
-          border-radius: 4px;
-          font-family: monospace;
-          flex-shrink: 0;
-        }
-
         .navbar-right {
           display: flex;
           align-items: center;
           gap: 1rem;
+          justify-content: flex-end;
+          flex: 0 1 auto;
+          min-width: 0;
         }
 
         .icon-button {
@@ -388,23 +527,28 @@ const Header = () => {
           padding: 0.75rem;
           border-radius: 8px;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: all 0.3s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .icon-button:hover {
           color: white;
           background: rgba(255, 255, 255, 0.05);
+          transform: translateY(-1px);
         }
 
-        .notification-dot {
-          position: absolute;
-          top: 8px;
-          right: 8px;
-          width: 8px;
-          height: 8px;
-          background: #ff6b35;
-          border-radius: 50%;
-          border: 2px solid #0f0f0f;
+        .icon-button.navigating {
+          color: #0074e4;
+          background: rgba(0, 116, 228, 0.1);
+          transform: scale(0.95);
+        }
+
+        .icon-button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          transform: none;
         }
 
         .cart-badge {
@@ -426,59 +570,26 @@ const Header = () => {
 
         .user-menu {
           display: none;
-        }
-
-        .user-button {
-          display: flex;
           align-items: center;
-          gap: 0.75rem;
-          background: rgba(26, 26, 26, 0.8);
-          border: 1px solid rgba(51, 51, 51, 0.8);
-          border-radius: 12px;
-          padding: 0.5rem 1rem;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .user-button:hover {
-          background: rgba(26, 26, 26, 1);
-          border-color: #0074e4;
-        }
-
-        .user-avatar {
-          width: 32px;
-          height: 32px;
-          background: linear-gradient(135deg, #0074e4, #00a8ff);
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-        }
-
-        .user-info {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: #ffffffcc;
+          white-space: nowrap;
         }
 
         .user-name {
-          color: white;
+          background: linear-gradient(135deg, #00a8ff, #0074e4);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
           font-weight: 600;
-          font-size: 0.9rem;
-          line-height: 1.2;
-        }
-
-        .user-status {
-          color: #00d4aa;
-          font-size: 0.7rem;
-          font-weight: 500;
+          letter-spacing: 0.5px;
         }
 
         .auth-buttons {
           display: none;
           align-items: center;
           gap: 0.75rem;
+          white-space: nowrap;
         }
 
         .btn-secondary {
@@ -489,13 +600,31 @@ const Header = () => {
           border-radius: 8px;
           font-weight: 500;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: all 0.3s ease;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          white-space: nowrap;
+          position: relative;
         }
 
-        .btn-secondary:hover {
+        .btn-secondary:hover:not(:disabled) {
           color: white;
           border-color: rgba(255, 255, 255, 0.4);
           background: rgba(255, 255, 255, 0.05);
+          transform: translateY(-1px);
+        }
+
+        .btn-secondary.navigating {
+          color: #0074e4;
+          border-color: #0074e4;
+          background: rgba(0, 116, 228, 0.1);
+        }
+
+        .btn-secondary:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          transform: none;
         }
 
         .btn-primary {
@@ -506,12 +635,38 @@ const Header = () => {
           border-radius: 8px;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: all 0.3s ease;
+          white-space: nowrap;
+          position: relative;
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
           background: linear-gradient(135deg, #005bb8, #004799);
-          transform: translateY(-1px);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 116, 228, 0.3);
+        }
+
+        .btn-primary.navigating {
+          background: linear-gradient(135deg, #00a8ff, #0074e4);
+          transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .logout-button {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.5rem 0.9rem;
+          line-height: 1;
+        }
+
+        .logout-text {
+          display: none;
         }
 
         .mobile-menu-toggle {
@@ -635,18 +790,27 @@ const Header = () => {
           padding: 0.75rem;
           border-radius: 8px;
           font-weight: 500;
-          transition: all 0.2s ease;
+          transition: all 0.3s ease;
           border: none;
           background: none;
           cursor: pointer;
           width: 100%;
           text-align: left;
+          font-family: inherit;
+          font-size: inherit;
+          position: relative;
         }
 
         .sidebar-link:hover, .sidebar-link.active {
           color: white;
           background: rgba(255, 255, 255, 0.05);
           transform: translateX(4px);
+        }
+
+        .sidebar-link.navigating {
+          color: #0074e4;
+          background: rgba(0, 116, 228, 0.1);
+          transform: translateX(8px) scale(0.98);
         }
 
         .sidebar-link.active {
@@ -677,22 +841,6 @@ const Header = () => {
           flex-shrink: 0;
         }
 
-        .sidebar-cta {
-          background: linear-gradient(135deg, #0074e4, #005bb8);
-          border: none;
-          color: white;
-          padding: 0.75rem 1rem;
-          border-radius: 8px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          width: 100%;
-        }
-
-        .sidebar-cta:hover {
-          background: linear-gradient(135deg, #005bb8, #004799);
-        }
-
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -715,17 +863,72 @@ const Header = () => {
           }
 
           .user-menu {
-            display: block;
+            display: flex;
           }
 
           .auth-buttons {
             display: flex;
+          }
+
+          .logout-text {
+            display: inline;
+          }
+        }
+
+        @media (min-width: 900px) {
+          .navbar-container {
+            gap: 1.5rem;
+          }
+          
+          .navbar-left { 
+            flex: 0 0 auto;
+            min-width: 400px;
+          }
+          
+          .navbar-search { 
+            flex: 1 1 auto;
+            max-width: 450px;
+            min-width: 250px;
+          }
+          
+          .navbar-right { 
+            flex: 0 0 auto;
+            min-width: 250px;
           }
         }
 
         @media (min-width: 1024px) {
           .navbar-container {
             padding: 0 2rem;
+            gap: 2rem;
+          }
+          
+          .navbar-search {
+            max-width: 500px;
+          }
+        }
+
+        @media (min-width: 1200px) {
+          .navbar-left {
+            min-width: 450px;
+          }
+          
+          .navbar-search {
+            max-width: 550px;
+          }
+          
+          .navbar-right {
+            min-width: 300px;
+          }
+        }
+
+        @media (min-width: 1400px) {
+          .navbar-container { 
+            max-width: 1440px; 
+          }
+          
+          .navbar-search { 
+            max-width: 600px; 
           }
         }
       `}</style>

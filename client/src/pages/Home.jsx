@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Star, Calendar } from 'lucide-react';
+import { useSearch } from '../context/SearchContext';
+import { Search, Filter } from 'lucide-react';
 import HeroCarousel from '../components/common/HeroCarousel';
 import GameCard from '../components/games/GameCard';
 import { gamesAPI } from '../services/api';
 
 const Home = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  // Search term now comes from global navbar search
+  const { searchTerm } = useSearch();
   const [currentPage, setCurrentPage] = useState(1);
   const [ordering, setOrdering] = useState('-rating');
   const [gamesData, setGamesData] = useState(null);
@@ -68,24 +70,9 @@ const Home = () => {
       {/* Hero Section with Carousel */}
       <HeroCarousel />
 
-      {/* Search and Filter Section */}
+      {/* Filter & Sorting */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-4 mb-8">
-          {/* Search Bar */}
-          <form onSubmit={handleSearch} className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-epic-gray h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Search games..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-epic-card-bg border border-epic-border rounded-lg text-white placeholder-epic-gray focus:outline-none focus:border-epic-blue transition-colors"
-              />
-            </div>
-          </form>
-
-          {/* Sort Options */}
+        <div className="flex flex-col lg:flex-row gap-4 mb-8 justify-end">
           <div className="flex items-center gap-3">
             <Filter className="text-epic-gray h-5 w-5" />
             <select
